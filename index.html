@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>شرح Arrays في C</title>
+<meta name="claude:search" content="Interactive Arabic lesson on arrays in the C language, with key terms kept in English. Students tap memory cells to see index and address, choose initialization forms, step through loops on 1D and 2D arrays, watch how arrays are passed to functions, then solve ten graded questions and four programs. Yellow, white and blue page with memory-cell drawings. Also: C arrays worksheet, 2D matrix visualizer, code tracer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14130e);--ink:light-dark(#16140d,#f3f1e8);--mut:light-dark(#57544a,#b9b5a6);--soft:light-dark(#f0f2f5,#23211a);--line:light-dark(#cdd1d8,#4a473b);--blue:light-dark(#1d3fd1,#9db2ff);--bad:light-dark(#c9221c,#ff8f88);--ok:light-dark(#0b7a43,#6fdca0);--on:#ffcf24;--mono:"JetBrains Mono",Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+h1,h2,h3{font-family:Alexandria,Tahoma,sans-serif;line-height:1.3;margin:0 0 10px;text-wrap:balance}h1{font-size:clamp(32px,6vw,50px);font-weight:800}h2{font-size:clamp(26px,4vw,36px);font-weight:800}h3{font-size:20px;font-weight:700;margin-top:30px}
+p{margin:0 0 14px;max-width:68ch}.k,code{direction:ltr;unicode-bidi:isolate;display:inline-block}.k{font-weight:700;color:var(--blue)}code{font:500 .9em/1.5 var(--mono);font-variant-ligatures:none;background:var(--soft);padding:0 6px;border-radius:4px;max-width:100%;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}button,input{font:inherit;color:inherit}
+button{color:var(--ink);min-height:44px;padding:6px 16px;border:2px solid var(--ink);background:var(--bg);border-radius:6px;cursor:pointer;font-weight:500}button[aria-pressed=true],button.go{background:var(--ink);color:var(--bg)}button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.note{border:2px solid var(--line);border-radius:8px;padding:12px 16px;margin:16px 0;max-width:none}
+.yellow{--bg:#fff;--ink:#16140d;--mut:#4c4636;--soft:#fff3c2;--line:#16140d;--blue:#1d3fd1;--bad:#b51a14;--ok:#0b6b3a;background:#ffcf24;color:var(--ink);color-scheme:light}
+.bluef{background:#1d3fd1;color:#fff}.bluef>.in>p .k,.bluef>.in>h3 .k{color:#ffcf24}.bluef .say{color:#fff}.bluef>.in>p code,.bluef .two>div>p code{background:#1531a8;color:#fff}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:#16140d;display:flex;gap:4px;padding:0 max(5vw,16px)}nav a{color:#fff;text-decoration:none;flex:none;padding:11px 12px;font-weight:500;font-size:15px}nav a:hover{color:#ffcf24}
+/* memory cells */.mem .c,.g2 .c{background:none}
+.scroll:has(>.mem),.scroll:has(>.g2){direction:ltr}.mem{display:grid;grid-auto-flow:column;width:max-content;margin-left:auto;direction:ltr;gap:0 4px;padding:4px;font-family:var(--mono)}
+.c{display:grid;justify-items:center;width:66px;padding:0;border:0;background:none;min-height:0;border-radius:4px;font-family:var(--mono)}
+.c i{font-style:normal;font-size:14px;font-weight:700;color:var(--blue);line-height:1.7}.c b{width:100%;display:grid;place-items:center;height:56px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-size:21px;border-radius:4px}.c s{text-decoration:none;font-size:13px;color:var(--mut);line-height:1.8}
+.c.on b{background:var(--on);color:#16140d;box-shadow:0 0 0 3px var(--ink)}.c.bad b{border-style:dashed;border-color:var(--bad);color:var(--bad)}.c.bad i{color:var(--bad)}.c.bad.on b{background:var(--bad);color:var(--bg)}.c.done b{background:var(--soft)}.c.zero b{color:var(--mut)}
+.yellow .c.on b{background:#16140d;color:#ffcf24;box-shadow:none}
+.big{margin:18px 0 6px}.big .c{width:clamp(66px,11vw,122px)}.big .c b{height:clamp(66px,10vw,104px);font-size:clamp(24px,3.4vw,38px)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:12px}.read>div{background:var(--bg);border:2px solid var(--ink);border-radius:8px;padding:10px 14px}.read small{display:block;font-size:14px;color:var(--mut)}.read output,.read strong{font:700 19px/1.6 var(--mono);direction:ltr;display:block;text-align:left;overflow-wrap:anywhere}.read input{width:100%;height:44px;border:2px solid var(--ink);border-radius:5px;background:var(--soft);padding:0 10px;direction:ltr;font:700 19px var(--mono)}
+.say{min-height:3.6em;margin-top:12px;max-width:none;font-weight:500}
+</style>
+<nav class="scroll" aria-label="أقسام الدرس"><a href="#one">1D Array</a><a href="#init">Initialization</a><a href="#loop">Loops</a><a href="#two">2D Array</a><a href="#pass">Passing</a><a href="#err">أخطاء شائعة</a><a href="#quiz">تدريبات</a></nav>
+<header class="band yellow" id="one"><div class="in">
+<h1>الـ Arrays في لغة C</h1>
+<p>الـ <span class="k">Array</span> (مصفوفة) مجموعة قيم من <b>نفس النوع</b> مخزّنة متجاورة في الذاكرة تحت اسم واحد. كل خانة تسمى <span class="k">Element</span>، ونصل إليها برقمها <span class="k">Index</span> الذي يبدأ دائمًا من 0. اضغط على أي خانة، وجرّب الخانتين المتقطعتين أيضًا.</p>
+<div class="scroll big"><div class="mem" id="m1"></div></div>
+<div class="read"><div><small>التعبير (Expression)</small><output id="r1"></output></div><div><small><label for="v1">القيمة (Value)، يمكنك تغييرها</label></small><input id="v1" inputmode="numeric" maxlength="4" autocomplete="off"></div><div><small>العنوان (Address)</small><output id="a1"></output></div></div>
+<p class="say" id="s1" aria-live="polite"></p>
+</div></header>
+
+<style>.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.src{direction:ltr;text-align:left;margin:0;background:light-dark(#16140d,#000);color:#f3f1e8;border-radius:8px;padding:14px 0;font:500 15px/1.75 var(--mono);font-variant-ligatures:none;overflow-x:auto;tab-size:4}.src>div{width:max-content;min-width:100%}.src span.l{display:block;padding:0 16px;white-space:pre}.src .l.on{background:#5b4a00;box-shadow:inset 4px 0 #ffcf24}.src .kw{color:#9db8ff}.src .st{color:#9fe08c}.src .nu{color:#ffcf24}.src .fn{color:#ffb380}.src .cm{color:#b3af9f}
+.stage{border:2px solid var(--line);border-radius:8px;padding:14px;background:var(--bg);color:var(--ink)}</style>
+<section class="band" id="init"><div class="in">
+<h2>التعريف Declaration والتهيئة Initialization</h2>
+<p>الصيغة العامة: <code>type name[size];</code> حيث <span class="k">size</span> عدد الخانات. اختر طريقة كتابة وشاهد ما يُخزَّن في كل خانة.</p>
+<div class="tabs" id="it"></div>
+<div class="two"><pre class="src" id="ic"></pre><div class="stage"><div class="scroll"><div class="mem" id="im"></div></div><p class="say" id="is" aria-live="polite"></p></div></div>
+</div></section>
+
+<style>
+.tr .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.tr .bar span{margin-inline-start:auto;font-size:15px}
+.fr{border:2px solid var(--ink);border-radius:8px;padding:10px 12px;margin-bottom:10px;direction:ltr}.fr h4{margin:0 0 6px;font:700 15px var(--mono);text-align:left}.fr.f2{background:var(--soft);border-style:dashed}
+.vs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.vs div{border:2px solid var(--line);border-radius:5px;padding:2px 10px;font:500 15px/1.8 var(--mono);background:var(--bg)}.vs .on{background:var(--on);color:#16140d;border-color:var(--ink)}
+.nm{font:700 15px var(--mono);margin-top:4px;text-align:left}.fr .c{width:50px}.fr .c b{height:42px;font-size:17px}
+.out{direction:ltr;text-align:left;font:500 16px/1.6 var(--mono);background:var(--soft);border-radius:6px;padding:8px 12px;white-space:pre-wrap;min-height:42px}.out::before{content:"Output  ";color:var(--mut)}
+.rl{display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--blue);width:34px}
+.fr .mem,.fr .g2{margin-left:0}.g2{display:grid;width:max-content;margin-left:auto;direction:ltr;gap:4px;padding:4px;font-family:var(--mono)}.g2 .c i{display:none}.g2 .h{font-weight:700;font-size:14px;color:var(--blue);text-align:center}
+</style>
+<section class="band" id="loop" style="background:var(--soft)"><div class="in">
+<h2>المرور على العناصر بـ for Loop</h2>
+<p>نمرّ على الخانات بمتغيّر <code>i</code> يبدأ من 0 ويتوقف قبل <span class="k">size</span>، لذلك نكتب <code>i &lt; size</code>. نفّذ الكود سطرًا سطرًا وراقب المتغيّرات.</p>
+<div class="tr" id="t1"></div>
+</div></section>
+
+<section class="band" id="two"><div class="in">
+<h2>الـ 2D Array: صفوف وأعمدة</h2>
+<p>الـ <span class="k">2D Array</span> جدول نصل إلى خاناته برقمين: رقم الصف <span class="k">Row</span> أولًا ثم رقم العمود <span class="k">Column</span>، أي <code>m[row][col]</code>. نراها جدولًا، لكن الذاكرة خط واحد يُخزَّن فيه الصف الأول ثم الذي يليه، وهذا الترتيب اسمه <span class="k">Row-major order</span>. اضغط على خانة في الجدول أو في الذاكرة.</p>
+<style>.sz{display:flex;flex-wrap:wrap;gap:8px 24px;margin:12px 0}.sz div{display:flex;align-items:center;gap:8px}.sz button{width:44px;padding:0;font-size:20px}.sz output{font:700 20px var(--mono);min-width:1.4em;text-align:center}#g .c b{height:58px}#strip .c{width:54px}#strip .c b{height:46px;font-size:18px}.r1 b{background:color-mix(in srgb,var(--blue) 16%,var(--bg))}.r3 b{background:color-mix(in srgb,var(--blue) 16%,var(--bg))}.c.on.r1 b,.c.on.r3 b{background:var(--on)}</style>
+<div class="sz"><div>Rows <button id="rm" aria-label="صف أقل">−</button><output id="ro"></output><button id="rp" aria-label="صف أكثر">+</button></div><div>Columns <button id="cm" aria-label="عمود أقل">−</button><output id="co"></output><button id="cp" aria-label="عمود أكثر">+</button></div></div>
+<pre class="src" id="gc"></pre>
+<div class="scroll" style="margin-top:14px"><div class="g2" id="g"></div></div>
+<h3>نفس البيانات كما هي في الذاكرة</h3>
+<div class="scroll"><div class="mem" id="strip"></div></div>
+<div class="read"><div><small>التعبير</small><output id="g1"></output></div><div><small>الترتيب في الذاكرة = row × COLS + col</small><output id="g2"></output></div><div><small>العنوان = البداية + الترتيب × 4</small><output id="g3"></output></div></div>
+<h3>المرور بـ Nested Loops</h3>
+<p>نحتاج حلقتين متداخلتين: الخارجية <code>i</code> للصفوف والداخلية <code>j</code> للأعمدة. الحلقة الداخلية تكتمل كلها في كل دورة للخارجية.</p>
+<div class="tr" id="t2"></div>
+</div></section>
+
+<section class="band bluef" id="pass"><div class="in">
+<h2>تمرير الـ Arrays إلى Functions</h2>
+<p>المتغيّر العادي يُمرَّر بنسخة منه (<span class="k">Pass by value</span>)، فتعديل النسخة لا يغيّر الأصل. أما عند تمرير الـ Array فلا تُنسخ العناصر، بل يصل إلى الدالة عنوان أول عنصر (<span class="k">Address</span>)، فأي تعديل داخل الدالة يغيّر الـ Array الأصلية. قارن بين الحالات الثلاث.</p>
+<div class="tr" id="t3"></div>
+<style>.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}.facts>div{background:var(--bg);color:var(--ink);border-radius:8px;padding:16px 18px}.facts h3{margin-top:0;font-size:18px}.facts p{margin:10px 0 0;font-size:16px}</style>
+<div class="facts">
+<div><h3>لماذا نمرّر <span class="k">size</span>؟</h3><pre class="src" data-c="void show(int a[], int size);
+
+show(marks, 5);"></pre><p>الدالة تستلم عنوانًا فقط ولا تعرف عدد العناصر. في الاستدعاء نكتب اسم الـ Array وحده، دون أقواس.</p></div>
+<div><h3>ثلاث صيغ بمعنى واحد</h3><pre class="src" data-c="void show(int a[],  int size);
+void show(int a[5], int size);
+void show(int *a,   int size);"></pre><p>في الـ <span class="k">Parameter</span> كلها تعني <span class="k">Pointer</span> إلى <code>int</code>، والرقم 5 يُتجاهل.</p></div>
+<div><h3>2D: عدد الأعمدة إجباري</h3><pre class="src" data-c="// OK
+void show(int m[][3], int rows);
+// Compile error
+void show(int m[][], int rows);"></pre><p>لحساب مكان <code>m[i][j]</code> يحتاج الـ <span class="k">Compiler</span> إلى عدد الأعمدة: <code>i * 3 + j</code>. عدد الصفوف لا يدخل في الحساب.</p></div>
+<div><h3>للقراءة فقط: <span class="k">const</span></h3><pre class="src" data-c="int sum(const int a[], int size);"></pre><p>تمنع الدالة من تعديل العناصر، وأي محاولة مثل <code>a[0] = 1;</code> تعطي Compile error.</p></div>
+<div><h3><span class="k">sizeof</span> يختلف داخل الدالة</h3><pre class="src" data-c="int a[5];
+// n = 20 / 4 = 5
+int n = sizeof(a) / sizeof(a[0]);"></pre><p>هذه الطريقة صحيحة حيث عُرّفت الـ Array. أما داخل الدالة فـ <code>sizeof(a)</code> يعطي حجم الـ Pointer (غالبًا 8 bytes)، وليس حجم الـ Array.</p></div>
+<div><h3>الدالة لا تُرجع Array</h3><pre class="src" data-c="void copy(const int src[],
+          int dst[], int size);"></pre><p>لا يوجد <code>return</code> لمصفوفة كاملة، لذلك نمرّر Array ثانية تكتب فيها الدالة النتيجة.</p></div>
+</div></div></section>
+
+<style>.er{display:grid;gap:14px;margin-top:18px}.er>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr);gap:14px;align-items:center;border-top:2px solid var(--line);padding-top:14px}.er p{margin:0;font-size:16px}.er small{font-size:14px;font-weight:700;display:block}.er .w{color:var(--bad)}.er .g{color:var(--ok)}@media(max-width:760px){.er>div{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="band" id="err"><div class="in"><h2>أخطاء شائعة وتصحيحها</h2><div class="er" id="er"></div></div></section>
+
+<style>.q{background:var(--bg);border:2px solid var(--ink);border-radius:8px;padding:16px 18px;margin-top:14px}.q h3{margin:0 0 10px;font:700 17px/1.7 "IBM Plex Sans Arabic",sans-serif}.q h3 span{display:inline-grid;place-items:center;min-width:34px;height:34px;background:#16140d;color:#ffcf24;border-radius:5px;margin-inline-end:10px;font-family:var(--mono)}.q .src{margin-bottom:12px}.op{display:flex;flex-wrap:wrap;gap:8px}.op button{direction:ltr;font-family:var(--mono);font-size:15px;text-align:left;overflow-wrap:anywhere}.op .y{background:#0b6b3a;color:#fff}.op .n{background:#b51a14;color:#fff}.op input{width:130px;height:44px;border:2px solid var(--ink);border-radius:6px;padding:0 12px;direction:ltr;font:700 18px var(--mono);background:var(--bg)}.fb{margin:10px 0 0;font-weight:500}.fb.y{color:var(--ok)}.fb.n{color:var(--bad)}.sc{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}.facts .src{font-size:13.5px}.sc output{direction:ltr;font:800 30px Alexandria,sans-serif}details{margin-top:8px}summary{text-decoration:underline;text-underline-offset:5px;cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}.cp{margin-top:8px}</style>
+<section class="band yellow" id="quiz"><div class="in">
+<div class="sc"><h2>اختبر نفسك</h2><div class="sc"><output id="score" aria-live="polite"></output><button id="again">ابدأ من جديد</button></div></div>
+<p>حاول الإجابة قبل تشغيل الكود. افترض أن حجم <code>int</code> هو 4 bytes.</p>
+<div id="qs"></div>
+<h2 style="margin-top:44px">اكتب برنامجًا</h2><p>اكتب الحل بنفسك أولًا، ثم قارنه بالحل المقترح.</p><div id="ex"></div>
+</div></section>
+
+<script>{
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RX=/(\/\/.*|\/\*.*?\*\/)|("[^"]*")|\b(int|void|const|for|if|return|sizeof|double|float)\b|(#include|printf|scanf|main)|\b(\d+(?:\.\d+)?)\b/g;
+const hl=s=>{let o='',p=0;for(const m of s.matchAll(RX)){o+=E(s.slice(p,m.index));const k=['cm','st','kw','fn','nu'][m.slice(1).findIndex(x=>x!==undefined)];o+=`<span class="${k}">${E(m[0])}</span>`;p=m.index+m[0].length}return o+E(s.slice(p))};
+const src=(s,on=-1)=>'<div>'+s.split('\n').map((l,i)=>`<span class="l${i===on?' on':''}">${hl(l)||' '}</span>`).join('')+'</div>';
+// Arabic text with `code` marks
+const T=s=>s.split('`').map((x,i)=>i%2?`<code>${E(x)}</code>`:E(x)).join('');
+document.querySelectorAll('[data-c]').forEach(e=>e.innerHTML=src(e.dataset.c));
+const KEY='c-arrays-lesson-v1';let S={m:[70,85,90,60,75],i:2,init:0,R:2,C:3,rc:[1,1],q:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const cell=(i,v,a,cls='',tag='div',x='')=>`<${tag} class="c ${cls}" ${x}><i>${i}</i><b>${v}</b><s>${a}</s></${tag}>`;
+
+/* 1D */
+const one=(keep)=>{const oob=S.i<0||S.i>4;
+ $('m1').innerHTML=[-1,0,1,2,3,4,5].map(i=>{const o=i<0||i>4;return cell(`[${i}]`,o?'?':S.m[i],1000+4*i,(o?'bad ':'')+(i===S.i?'on':''),'button',`data-i="${i}" aria-label="marks[${i}]" aria-pressed="${i===S.i}"`)}).join('');
+ $('r1').textContent=`marks[${S.i}]`;$('a1').textContent=`1000 + ${S.i<0?'('+S.i+')':S.i} × 4 = ${1000+4*S.i}`;$('v1').disabled=oob;if(!keep)$('v1').value=oob?'?':S.m[S.i];
+ $('s1').innerHTML=oob?T(`هذه الخانة خارج حدود الـ Array (Out of bounds). لغة C لا تفحص الحدود ولا تمنعك، والنتيجة Undefined behavior: قيمة عشوائية أو توقف البرنامج. الـ Index الصحيح هنا من 0 إلى 4 فقط.`):T(`في \`int marks[5];\` الحجم 5 وآخر Index هو 4. الخانة \`marks[${S.i}]\` هي العنصر رقم ${S.i+1} في الترتيب. كل \`int\` هنا يشغل 4 bytes، لذلك يزيد العنوان 4 في كل خطوة.`);save()};
+$('m1').onclick=e=>{const b=e.target.closest('[data-i]');if(b){S.i=+b.dataset.i;one();$('m1').querySelector(`[data-i="${S.i}"]`).focus({preventScroll:true})}};
+const num=s=>s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('−','-').trim();
+$('v1').oninput=()=>{const v=num($('v1').value);if(/^-?\d+$/.test(v)){S.m[S.i]=+v;one(true)}};$('v1').onblur=()=>one();one();
+
+/* init */
+const I=[['كاملة','int a[5] = {10, 20, 30, 40, 50};',[10,20,30,40,50],'لكل خانة قيمة بالترتيب.'],
+['ناقصة','int a[5] = {10, 20};',[10,20,0,0,0],'إذا كتبت قيمًا أقل من الحجم، تأخذ الخانات الباقية القيمة 0.'],
+['كلها أصفار','int a[5] = {0};',[0,0,0,0,0],'أول خانة 0 لأنك كتبتها، والباقي 0 تلقائيًا. هذه أشهر طريقة للتصفير.'],
+['بدون حجم','int a[] = {10, 20, 30};',[10,20,30],'الـ Compiler يعدّ القيم ويجعل الحجم 3. ترك القوسين فارغين مسموح فقط مع وجود قيم.'],
+['بدون تهيئة','int a[5];',['?','?','?','?','?'],'داخل دالة، تكون القيم غير محددة (Garbage values). لا تقرأ أي خانة قبل أن تضع فيها قيمة.'],
+['بالـ Index','int a[5] = {[1] = 7, [4] = 9};',[0,7,0,0,9],'تحدد خانات معينة بأرقامها (Designated initializer)، والباقي 0.'],
+['قيم زائدة','int a[3] = {10, 20, 30, 40}; // Wrong',[10,20,30],'أربع قيم في ثلاث خانات: خطأ. بعض الـ Compilers تكتفي بـ Warning وتتجاهل القيمة الزائدة، فلا تعتمد عليه.']];
+const ini=()=>{$('it').innerHTML=I.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===S.init}">${x[0]}</button>`).join('');const x=I[S.init];$('ic').innerHTML=src(x[1]);$('im').innerHTML=x[2].map((v,i)=>cell(`[${i}]`,v,'',v==='?'?'bad':v===0?'zero':'')).join('');$('is').innerHTML=T(x[3]);save()};
+$('it').onclick=e=>{const b=e.target.closest('button');if(b){S.init=+b.dataset.i;ini();$('it').children[S.init].focus()}};ini();
+
+/* 2D explorer */
+const val=(r,c)=>(r*S.C+c+1)*10;
+const two=()=>{const{R,C}=S;let[r,c]=S.rc;r=Math.min(r,R-1);c=Math.min(c,C-1);S.rc=[r,c];$('ro').textContent=R;$('co').textContent=C;$('rm').disabled=R<2;$('rp').disabled=R>3;$('cm').disabled=C<2;$('cp').disabled=C>3;
+ const rows=[...Array(R).keys()],cols=[...Array(C).keys()];
+ $('gc').innerHTML=src(`int m[${R}][${C}] = {${rows.map(i=>'{'+cols.map(j=>val(i,j)).join(', ')+'}').join(', ')}};`);
+ const bt=(i,j,s)=>cell(s?`${i},${j}`:'',val(i,j),s?1000+4*(i*C+j):'',`r${i} ${i===r&&j===c?'on':''}`,'button',`data-r="${i}" data-k="${j}" aria-label="m[${i}][${j}]" aria-pressed="${i===r&&j===c}"`);
+ $('g').style.gridTemplateColumns=`64px repeat(${C},66px)`;$('g').innerHTML='<span></span>'+cols.map(j=>`<span class="h">col ${j}</span>`).join('')+rows.map(i=>`<span class="rl" style="width:auto">row ${i}</span>`+cols.map(j=>bt(i,j)).join('')).join('');
+ $('strip').innerHTML=rows.map(i=>cols.map(j=>bt(i,j,1)).join('')).join('');
+ const k=r*C+c;$('g1').textContent=`m[${r}][${c}] = ${val(r,c)}`;$('g2').textContent=`${r} × ${C} + ${c} = ${k}`;$('g3').textContent=`1000 + ${k} × 4 = ${1000+4*k}`;save()};
+for(const id of['g','strip'])$(id).onclick=e=>{const b=e.target.closest('[data-r]');if(b){S.rc=[+b.dataset.r,+b.dataset.k];two();$(id).querySelector('.on').focus({preventScroll:true})}};
+const st=(id,k,d)=>$(id).onclick=()=>{S[k]=Math.max(1,Math.min(4,S[k]+d));two()};st('rm','R',-1);st('rp','R',1);st('cm','C',-1);st('cp','C',1);two();
+
+/* tracer: a step = {l:line, f:[frame], o:output, t:text}; frame={n,v:{},a:{name:{d,on,bad}},ch:[changed]} */
+const arr=(n,a)=>{const D=a.d;if(Array.isArray(D[0])){return`<div class="nm">${n}</div><div class="scroll"><div class="g2" style="grid-template-columns:34px repeat(${D[0].length},50px)"><span></span>${D[0].map((_,j)=>`<span class="h">${j}</span>`).join('')}${D.map((r,i)=>`<span class="rl">${i}</span>`+r.map((v,j)=>cell('',v,'',a.on&&a.on[0]===i&&a.on[1]===j?'on':'')).join('')).join('')}</div></div>`}
+ return`<div class="nm">${n}</div><div class="scroll"><div class="mem" style="grid-auto-flow:column">${D.map((v,i)=>cell(`[${i}]`,v,a.ad?1000+4*i:'',a.on===i?'on':'')).join('')}${a.bad?cell(`[${D.length}]`,'?','','bad on'):''}</div></div>`};
+const frame=(f,i)=>`<div class="fr${i?' f2':''}"><h4>${f.n}</h4>${Object.keys(f.v).length?`<div class="vs">${Object.entries(f.v).map(([k,v])=>`<div class="${(f.ch||[]).includes(k)?'on':''}">${k} = ${v}</div>`).join('')}</div>`:''}${Object.entries(f.a||{}).map(([n,a])=>arr(n,a)).join('')}</div>`;
+const tracer=(id,P)=>{const el=$(id);let p=0,s=0,tm=0,steps;
+ el.innerHTML=`<div class="tabs">${P.map((x,i)=>`<button data-p="${i}">${x.n}</button>`).join('')}</div><div class="two"><div><pre class="src"></pre><p class="say" aria-live="polite"></p></div><div class="stage"><div class="fs"></div><div class="out"></div><div class="bar"><button class="go" data-a="n">التالي</button><button data-a="b">السابق</button><button data-a="p">تشغيل</button><button data-a="r">إعادة</button><span></span></div></div></div>`;
+ const q=x=>el.querySelector(x),stop=()=>{clearInterval(tm);tm=0;q('[data-a=p]').textContent='تشغيل'};
+ const draw=()=>{const x=steps[s];const pre=q('.src');pre.innerHTML=src(P[p].c,x.l);q('.say').innerHTML=T(x.t);q('.fs').innerHTML=x.f.map(frame).join('');q('.out').textContent=x.o||'';q('.bar span').textContent=`الخطوة ${s+1} من ${steps.length}`;q('[data-a=n]').disabled=s===steps.length-1;q('[data-a=b]').disabled=!s;el.querySelectorAll('[data-p]').forEach((b,i)=>b.setAttribute('aria-pressed',i===p))};
+ const load=i=>{stop();p=i;s=0;steps=[...P[i].run()].map(x=>JSON.parse(JSON.stringify(x)));
+  draw()};
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)return load(+b.dataset.p);const a=b.dataset.a;if(a==='p'){if(tm)return stop();if(s===steps.length-1)s=0;b.textContent='إيقاف';draw();tm=setInterval(()=>{if(s<steps.length-1){s++;draw()}if(s>=steps.length-1)stop()},1100);return}stop();if(a==='n'&&s<steps.length-1)s++;if(a==='b'&&s)s--;if(a==='r')s=0;draw()});
+ load(0)};
+const snap=x=>JSON.parse(JSON.stringify(x));
+const A=[70,85,90,60,75],AD='int a[5] = {70, 85, 90, 60, 75};\n';
+const F=(v,on,ch,x={})=>[{n:'main()',v:{...v},a:{a:{d:A,on,...x}},ch}];
+tracer('t1',[
+{n:'المجموع Sum',c:AD+'int sum = 0;\nfor (int i = 0; i < 5; i++) {\n    sum += a[i];\n}\nprintf("%d", sum);',*run(){yield{l:0,f:F({}),t:'خمس درجات في خمس خانات متجاورة.'};let sum=0;yield{l:1,f:F({sum},null,['sum']),t:'نبدأ المجموع من 0 حتى لا تدخل قيمة عشوائية في الحساب.'};for(let i=0;i<5;i++){yield{l:2,f:F({sum,i},i,['i']),t:`الشرط \`${i} < 5\` صحيح، فندخل الحلقة.`};sum+=A[i];yield{l:3,f:F({sum,i},i,['sum']),t:`نضيف \`a[${i}]\` وقيمته ${A[i]}، فيصبح المجموع ${sum}.`}}yield{l:2,f:F({sum,i:5},null,['i']),t:'الشرط `5 < 5` خاطئ، فتنتهي الحلقة قبل الخروج من الحدود.'};yield{l:5,f:F({sum}),o:'380',t:'نطبع الناتج بعد انتهاء الحلقة.'}}},
+{n:'أكبر قيمة Max',c:AD+'int max = a[0];\nfor (int i = 1; i < 5; i++) {\n    if (a[i] > max)\n        max = a[i];\n}\nprintf("%d", max);',*run(){yield{l:0,f:F({}),t:'نبحث عن أكبر درجة.'};let max=A[0];yield{l:1,f:F({max},0,['max']),t:'نفترض أن أول عنصر هو الأكبر. لا نبدأ من 0 لأن كل القيم قد تكون سالبة.'};for(let i=1;i<5;i++){yield{l:2,f:F({max,i},i,['i']),t:`نبدأ المقارنة من العنصر الثاني، والآن \`i = ${i}\`.`};const y=A[i]>max;yield{l:3,f:F({max,i},i),t:`هل ${A[i]} أكبر من ${max}؟ ${y?'نعم.':'لا، فلا يتغير شيء.'}`};if(y){max=A[i];yield{l:4,f:F({max,i},i,['max']),t:`نحدّث \`max\` إلى ${max}.`}}}yield{l:2,f:F({max,i:5},null,['i']),t:'الشرط `5 < 5` خاطئ، فتنتهي الحلقة.'};yield{l:6,f:F({max}),o:'90',t:'أكبر قيمة هي 90.'}}},
+{n:'طباعة بالعكس',c:AD+'for (int i = 4; i >= 0; i--) {\n    printf("%d ", a[i]);\n}',*run(){let o='';yield{l:0,f:F({}),t:'نريد الطباعة من الأخير إلى الأول.'};for(let i=4;i>=0;i--){yield{l:1,f:F({i},i,['i']),o,t:i===4?'نبدأ من آخر Index وهو 4، وليس 5.':`الشرط \`${i} >= 0\` صحيح.`};o+=A[i]+' ';yield{l:2,f:F({i},i),o,t:`نطبع \`a[${i}]\`.`}}yield{l:1,f:F({i:-1},null,['i']),o,t:'الشرط `-1 >= 0` خاطئ، فتنتهي الحلقة.'}}},
+{n:'خطأ <bdi dir="ltr">&lt;=</bdi>',c:AD+'for (int i = 0; i <= 5; i++) {  // Wrong\n    printf("%d ", a[i]);\n}',*run(){let o='';yield{l:0,f:F({}),t:'راقب ماذا يحدث عندما نكتب `<=` بدل `<`.'};for(let i=0;i<5;i++){yield{l:1,f:F({i},i,['i']),o,t:`الشرط \`${i} <= 5\` صحيح.`};o+=A[i]+' ';yield{l:2,f:F({i},i),o,t:`نطبع \`a[${i}]\`، وهو عنصر صحيح.`}}yield{l:1,f:F({i:5},null,['i'],{bad:1}),o,t:'المشكلة هنا: `5 <= 5` صحيح، فندخل دورة سادسة مع أن العناصر خمسة.'};yield{l:2,f:F({i:5},null,[],{bad:1}),o:o+'???',t:'`a[5]` غير موجود (Out of bounds). السلوك Undefined behavior ولا يمكن توقع الناتج.'}}}]);
+
+const M=[[1,2,3],[4,5,6]],MD='int m[2][3] = {{1, 2, 3}, {4, 5, 6}};\n',Q=[[1,2,3],[4,5,6],[7,8,9]];
+const G=(v,on,ch,d=M)=>[{n:'main()',v:{...v},a:{m:{d,on}},ch}];
+tracer('t2',[
+{n:'طباعة الجدول',c:MD+'for (int i = 0; i < 2; i++) {\n    for (int j = 0; j < 3; j++)\n        printf("%d ", m[i][j]);\n    printf("\\n");\n}',*run(){let o='';yield{l:0,f:G({}),t:'صفّان وثلاثة أعمدة، أي 6 عناصر.'};for(let i=0;i<2;i++){yield{l:1,f:G({i},null,['i']),o,t:`نبدأ الصف ${i}.`};for(let j=0;j<3;j++){yield{l:2,f:G({i,j},[i,j],['j']),o,t:`الصف ثابت \`i = ${i}\`، والعمود الآن \`j = ${j}\`.`};o+=M[i][j]+' ';yield{l:3,f:G({i,j},[i,j]),o,t:`نطبع \`m[${i}][${j}]\` وقيمته ${M[i][j]}.`}}o+='\n';yield{l:4,f:G({i}),o,t:'انتهى الصف، فننتقل إلى سطر جديد.'}}yield{l:1,f:G({i:2},null,['i']),o,t:'`2 < 2` خاطئ. نُفّذت الطباعة 2 × 3 = 6 مرات.'}}},
+{n:'مجموع كل صف',c:MD+'for (int i = 0; i < 2; i++) {\n    int sum = 0;\n    for (int j = 0; j < 3; j++)\n        sum += m[i][j];\n    printf("%d\\n", sum);\n}',*run(){let o='';yield{l:0,f:G({}),t:'نريد مجموعًا مستقلًا لكل صف.'};for(let i=0;i<2;i++){yield{l:1,f:G({i},null,['i']),o,t:`نبدأ الصف ${i}.`};let sum=0;yield{l:2,f:G({i,sum},null,['sum']),o,t:'نصفّر `sum` داخل الحلقة الخارجية، وإلا تراكم مجموع الصفوف السابقة.'};for(let j=0;j<3;j++){sum+=M[i][j];yield{l:4,f:G({i,j,sum},[i,j],['sum']),o,t:`نضيف \`m[${i}][${j}]\` وقيمته ${M[i][j]}، فيصبح المجموع ${sum}.`}}o+=sum+'\n';yield{l:5,f:G({i,sum}),o,t:`مجموع الصف ${i} هو ${sum}.`}}}},
+{n:'مجموع كل عمود',c:MD+'for (int j = 0; j < 3; j++) {\n    int sum = 0;\n    for (int i = 0; i < 2; i++)\n        sum += m[i][j];\n    printf("%d ", sum);\n}',*run(){let o='';yield{l:0,f:G({}),t:'لنجمع الأعمدة نجعل حلقة الأعمدة `j` هي الخارجية.'};for(let j=0;j<3;j++){let sum=0;yield{l:2,f:G({j,sum},null,['j','sum']),o,t:`نبدأ العمود ${j} بمجموع 0.`};for(let i=0;i<2;i++){sum+=M[i][j];yield{l:4,f:G({j,i,sum},[i,j],['sum']),o,t:`العمود ثابت وننزل في الصفوف: \`m[${i}][${j}]\` وقيمته ${M[i][j]}. لاحظ أن الصف يُكتب أولًا دائمًا.`}}o+=sum+' ';yield{l:5,f:G({j,sum}),o,t:`مجموع العمود ${j} هو ${sum}.`}}}},
+{n:'القطر Diagonal',c:'int m[3][3] = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};\nint sum = 0;\nfor (int i = 0; i < 3; i++)\n    sum += m[i][i];\nprintf("%d", sum);',*run(){const g=(v,o,c)=>G(v,o,c,Q);yield{l:0,f:g({}),t:'مصفوفة مربعة: عدد الصفوف يساوي عدد الأعمدة.'};let sum=0;yield{l:1,f:g({sum},null,['sum']),t:'نبدأ المجموع من 0.'};for(let i=0;i<3;i++){sum+=Q[i][i];yield{l:3,f:g({i,sum},[i,i],['sum']),t:`على القطر الرئيسي رقم الصف يساوي رقم العمود: \`m[${i}][${i}]\`. تكفي حلقة واحدة.`}}yield{l:4,f:g({sum}),o:'15',t:'المجموع 1 + 5 + 9 = 15.'}}}]);
+
+tracer('t3',[
+{n:'متغيّر int',c:'void twice(int x) {\n    x = x * 2;\n}\n\nint main(void) {\n    int n = 5;\n    twice(n);\n    printf("%d", n);\n}',*run(){const f=(x,c)=>[{n:'main()',v:{n:5}},...(x?[{n:'twice()',v:{x},ch:c}]:[])];yield{l:5,f:f(),t:'المتغيّر `n` موجود في `main` وقيمته 5.'};yield{l:0,f:f(5,['x']),t:'عند الاستدعاء تُنشأ نسخة جديدة اسمها `x` وقيمتها 5.'};yield{l:1,f:f(10,['x']),t:'التعديل حدث على النسخة `x` فقط. انظر إلى `n`: ما زال 5.'};yield{l:7,f:f(),o:'5',t:'انتهت الدالة واختفت `x`. القيمة الأصلية لم تتغير.'}}},
+{n:'1D Array',c:'void twice(int a[], int size) {\n    for (int i = 0; i < size; i++)\n        a[i] = a[i] * 2;\n}\n\nint main(void) {\n    int marks[3] = {5, 10, 15};\n    twice(marks, 3);\n    for (int i = 0; i < 3; i++)\n        printf("%d ", marks[i]);\n}',*run(){const d=[5,10,15];const f=(v,on,c)=>[{n:'main()',v:{},a:{marks:{d:[...d],on,ad:1}}},...(v?[{n:'twice()',v,ch:c}]:[])];yield{l:6,f:f(),t:'الـ Array موجودة في `main`، وأول عنصر عنوانه 1000 (رقم للتوضيح).'};yield{l:7,f:f(),t:'نرسل اسم الـ Array وحده `marks`، ومعه عدد العناصر 3.'};yield{l:0,f:f({a:'1000',size:3},0,['a']),t:'لم تُنسخ العناصر. وصل إلى `a` العنوان 1000 فقط، وهو عنوان `marks[0]`.'};for(let i=0;i<3;i++){d[i]*=2;yield{l:2,f:f({a:'1000',size:3,i},i,['i']),t:`\`a[${i}]\` هو نفسه \`marks[${i}]\`، فأصبحت قيمته في main ${d[i]}.`}}yield{l:9,f:f(),o:'10 20 30 ',t:'بعد العودة إلى `main` نجد القيم الأصلية قد تغيّرت.'}}},
+{n:'2D Array',c:'void addTen(int m[][3], int rows) {\n    for (int i = 0; i < rows; i++)\n        for (int j = 0; j < 3; j++)\n            m[i][j] += 10;\n}\n\nint main(void) {\n    int t[2][3] = {{1, 2, 3}, {4, 5, 6}};\n    addTen(t, 2);\n    printf("%d %d", t[0][0], t[1][2]);\n}',*run(){const d=[[1,2,3],[4,5,6]];const f=(v,on,c)=>[{n:'main()',v:{},a:{t:{d:snap(d),on}}},...(v?[{n:'addTen()',v,ch:c}]:[])];yield{l:7,f:f(),t:'جدول من صفّين وثلاثة أعمدة في `main`.'};yield{l:8,f:f(),t:'نرسل الاسم `t` وعدد الصفوف. عدد الأعمدة مكتوب في تعريف الدالة.'};yield{l:0,f:f({m:'1000',rows:2},[0,0],['m']),t:'وصل عنوان البداية 1000 (للتوضيح). الرقم 3 في `m[][3]` يخبر الـ Compiler بطول كل صف.'};for(let i=0;i<2;i++)for(let j=0;j<3;j++){d[i][j]+=10;yield{l:3,f:f({m:'1000',rows:2,i,j},[i,j],['i','j']),t:`المكان = ${i} × 3 + ${j} = ${i*3+j}. نضيف 10 إلى \`t[${i}][${j}]\` الأصلية فتصبح ${d[i][j]}.`}}yield{l:9,f:f(),o:'11 16',t:'التعديل ظاهر في `main`، تمامًا مثل الـ 1D Array.'}}}]);
+
+/* errors */
+$('er').innerHTML=[['int b[3];\nb = a;','for (int i = 0; i < 3; i++)\n    b[i] = a[i];','لا يمكن نسخ Array كاملة بعلامة `=`. ننسخ عنصرًا عنصرًا.'],
+['show(a[5], 5);\nshow(a[], 5);','show(a, 5);','`a[5]` عنصر واحد (وخارج الحدود)، و`a[]` ليست تعبيرًا صحيحًا. الاسم وحده يكفي.'],
+['m[1, 2] = 7;','m[1][2] = 7;','لكل بُعد قوسان مستقلان. الفاصلة داخل القوس تجعل الـ Index هو 2 فقط.'],
+['if (a == b)','int same = 1;\nfor (int i = 0; i < 3; i++)\n    if (a[i] != b[i]) same = 0;','`==` هنا تقارن العناوين وليس القيم، فتكون خاطئة حتى لو تساوت كل العناصر.'],
+['scanf("%d", a[i]);','scanf("%d", &a[i]);','عند القراءة نحتاج عنوان العنصر، لذلك نضع `&` قبله.']].map(x=>`<div><div><small class="w">خطأ</small><pre class="src">${src(x[0])}</pre></div><div><small class="g">صحيح</small><pre class="src">${src(x[1])}</pre></div><p>${T(x[2])}</p></div>`).join('');
+
+/* quiz */
+const QS=[
+['ما آخر Index صحيح في هذه الـ Array؟','int a[6];',null,'5','يبدأ العدّ من 0، فآخر Index هو `size - 1`.'],
+['ما قيمة `a[3]`؟','int a[5] = {3, 1};',null,'0','عند التهيئة الناقصة تأخذ بقية الخانات القيمة 0.'],
+['ما ناتج التنفيذ؟','int a[4] = {2, 4, 6, 8};\nprintf("%d", a[1] + a[3]);',null,'12','`a[1]` هو 4 و`a[3]` هو 8.'],
+['أي حلقة تمرّ على كل عناصر `int a[5]` دون خروج عن الحدود؟','',['for (i = 1; i <= 5; i++)','for (i = 0; i <= 5; i++)','for (i = 0; i < 5; i++)','for (i = 1; i < 5; i++)'],2,'نبدأ من 0 ونتوقف قبل 5. الأخيرة لا تخرج عن الحدود لكنها تترك العنصر الأول.'],
+['كم عدد العناصر؟','int m[3][4];',null,'12','عدد الصفوف × عدد الأعمدة = 3 × 4.'],
+['ما ناتج التنفيذ؟','int m[2][3] = {{1, 2, 3}, {4, 5, 6}};\nprintf("%d", m[1][0]);',null,'4','الصف 1 هو الصف الثاني، والعمود 0 هو أول عمود.'],
+['إذا كان عنوان `m[0][0]` هو 1000، فما عنوان `m[1][2]`؟','int m[3][4];',null,'1024','الترتيب = 1 × 4 + 2 = 6، والعنوان = 1000 + 6 × 4.'],
+['أي تعريف صحيح لدالة تستلم `int m[3][4]`؟','',['void f(int m[][4], int rows)','void f(int m[3][], int cols)','void f(int m[][], int rows)','void f(int m, int rows)'],0,'عدد الأعمدة إجباري، وعدد الصفوف يمكن تركه.'],
+['ما ناتج التنفيذ؟','void change(int a[]) { a[0] = 9; }\n\nint main(void) {\n    int a[2] = {1, 2};\n    change(a);\n    printf("%d", a[0]);\n}',null,'9','الدالة تعمل على الـ Array الأصلية من خلال عنوانها.'],
+['ما الاستدعاء الصحيح؟','void show(int a[], int size);\nint x[5];',['show(x[5], 5);','show(x, 5);','show(x[], 5);','show(int x[], 5);'],1,'نمرّر الاسم وحده ثم عدد العناصر.']];
+const right=i=>{const a=S.q[i];return a!==undefined&&String(a)===String(QS[i][3])};
+const score=()=>{const n=Object.keys(S.q).length;$('score').textContent=`${QS.filter((_,i)=>right(i)).length} / ${QS.length}`;save()};
+const fb=i=>{if(S.q[i]===undefined)return'';const y=right(i);return`<p class="fb ${y?'y':'n'}">${y?'صحيح. '+T(QS[i][4]):QS[i][2]?'غير صحيح. '+T(QS[i][4]):'غير صحيح، راجع الكود وحاول مرة أخرى.'}</p>`};
+const qh=i=>{const q=QS[i],a=S.q[i];return`<h3><span>${i+1}</span>${T(q[0])}</h3>${q[1]?`<pre class="src">${src(q[1])}</pre>`:''}<div class="op">${q[2]?q[2].map((o,j)=>`<button data-o="${j}" class="${a===j?(j===q[3]?'y':'n'):''}" aria-pressed="${a===j}">${E(o)}</button>`).join(''):`<input id="q${i}" aria-label="إجابة السؤال ${i+1}" inputmode="numeric" autocomplete="off" value="${a===undefined?'':E(a)}"><button data-k="1" style="direction:rtl;font-family:inherit">تحقق</button>`}</div><div aria-live="polite">${fb(i)}</div>`};
+const all=()=>{$('qs').innerHTML=QS.map((_,i)=>`<div class="q" data-q="${i}">${qh(i)}</div>`).join('');score()};all();
+const ans=(b,v)=>{const i=+b.dataset.q;if(v==='')return;S.q[i]=v;b.innerHTML=qh(i);score()};
+$('qs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q');if(b.dataset.o!==undefined){ans(q,+b.dataset.o);q.querySelector('[aria-pressed=true]').focus()}else{ans(q,num(q.querySelector('input').value));q.querySelector('input').focus()}});
+$('qs').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){const q=e.target.closest('.q');ans(q,num(e.target.value));q.querySelector('input').focus()}});
+$('again').onclick=()=>{S.q={};all()};
+
+const EX=[['اقرأ 5 درجات صحيحة في Array، ثم اطبع المتوسط بمنزلتين عشريتين.',`#include <stdio.h>
+
+int main(void) {
+    int a[5], sum = 0;
+    for (int i = 0; i < 5; i++) {
+        scanf("%d", &a[i]);
+        sum += a[i];
+    }
+    printf("%.2f\\n", sum / 5.0);
+    return 0;
+}`],['اكتب دالة countEven تستلم Array وحجمها وتُرجع عدد الأعداد الزوجية.',`#include <stdio.h>
+
+int countEven(const int a[], int size) {
+    int count = 0;
+    for (int i = 0; i < size; i++)
+        if (a[i] % 2 == 0)
+            count++;
+    return count;
+}
+
+int main(void) {
+    int x[6] = {4, 7, 10, 3, 8, 1};
+    printf("%d\\n", countEven(x, 6));  // 3
+    return 0;
+}`],['اكتب دالة reverse تعكس ترتيب عناصر Array في مكانها دون استخدام Array ثانية.',`#include <stdio.h>
+
+void reverse(int a[], int size) {
+    for (int i = 0; i < size / 2; i++) {
+        int temp = a[i];
+        a[i] = a[size - 1 - i];
+        a[size - 1 - i] = temp;
+    }
+}
+
+int main(void) {
+    int x[5] = {1, 2, 3, 4, 5};
+    reverse(x, 5);
+    for (int i = 0; i < 5; i++)
+        printf("%d ", x[i]);  // 5 4 3 2 1
+    return 0;
+}`],['اكتب دالة تستلم 2D Array من 3 أعمدة وتطبع أكبر قيمة في كل صف.',`#include <stdio.h>
+
+void rowMax(const int m[][3], int rows) {
+    for (int i = 0; i < rows; i++) {
+        int max = m[i][0];
+        for (int j = 1; j < 3; j++)
+            if (m[i][j] > max)
+                max = m[i][j];
+        printf("Row %d: %d\\n", i, max);
+    }
+}
+
+int main(void) {
+    const int t[2][3] = {{4, 9, 2}, {7, 1, 5}};
+    rowMax(t, 2);  // 9 then 7
+    return 0;
+}`]];
+$('ex').innerHTML=EX.map((x,i)=>`<div class="q"><h3><span>${i+11}</span>${E(x[0])}</h3><details><summary>إظهار الحل</summary><pre class="src">${src(x[1])}</pre><button class="cp" data-e="${i}">نسخ الكود</button></details></div>`).join('');
+$('ex').onclick=async e=>{const b=e.target.closest('.cp');if(!b)return;try{await navigator.clipboard.writeText(EX[+b.dataset.e][1]);b.textContent='تم النسخ'}catch(x){b.textContent='تعذّر النسخ، حدّد الكود يدويًا'}setTimeout(()=>b.textContent='نسخ الكود',1800)};
+}</script>
+</body></html>
